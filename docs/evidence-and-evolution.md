@@ -37,20 +37,30 @@ The Mockito agent avoids dynamic self-attachment on this JDK. The remaining bloc
 - `ReservationIntegrationTests.approvalDeadlineBoundaryAndAvailability` contains the real 59/60/61-second endpoint and repository assertions. Its execution is blocked here by sandbox loopback permissions.
 - Existing `ReservationIntegrationTests` source also covers late-approval commit and released seats in `terminalReleaseIsAtomicAndStaleDecisionsCannotAffectNewAllocation("EXPIRE")`, but the test source is not a substitute for a new execution.
 - Historical test totals in `TEST_SUITE_SUMMARY.md`, prior audit reports, or old C05 records are not attributed to this C08 run.
-- C08 code implementation has not occurred on this branch. The exact proposed change is listed in `intent-and-change.md` for C09.
+- At the C08 baseline, code implementation had not occurred. C09 implementation and its actual evidence are recorded in the section below.
 
 ## C09–C11 live evidence slots
 
 Complete these sections only when the corresponding exercise is reached. Store actual commands, environment, commit and results; do not backfill outcomes from old reports.
 
-### C09 — implementation, integration, CI and release
+### C09 - implementation, integration, CI and release
 
-- Accepted C08 decision/reviewer:
-- Implemented commit:
-- New and regression tests:
-- CI workflow/result:
-- Clean-checkout reproduction:
-- Release/tag decision:
+**Decision and baseline:** Option A was selected in the project conversation on 2026-11-30. The frozen C08 source baseline used for implementation is `41762339a53eaca5e41e75814e172a4502f0cc7f`; normal deadline semantics remain inclusive. Independent peer review is still pending.
+
+**Implementation:** see [C09 status report](06_reviews_and_status/STATUS_REPORT_C09.md) for the final implementation commit and release-candidate status. A legacy `PENDING_APPROVAL` row with a null deadline expires on its first locked reconciliation and records `expiredAt = observedAt`. `FinitePendingExpirationPolicy` remains strict for non-legacy deadlines.
+
+**Environment:** Windows; Temurin Java 25.0.2 (project compiler target 21); Maven Wrapper. Mockito's dynamic self-attachment is blocked in this sandbox, so the passing test commands supplied the locally installed Mockito 5.23.0 agent.
+
+| Check | Command / expected | Actual result |
+|---|---|---|
+| Service and pure-policy tests | `cd backend; .\mvnw.cmd "-DargLine=-javaagent:C:\Users\radue\.m2\repository\org\mockito\mockito-core\5.23.0\mockito-core-5.23.0.jar" "-Dtest=ExpirationServiceTests,PendingExpirationPolicyTests" test`; 13 tests pass | **PASS:** 13 tests, 0 failures/errors/skips; BUILD SUCCESS, 2026-11-30. |
+| H2/JPA persistence integration | Same agent argument, `-Dtest=LegacyDeadlinePersistenceIntegrationTests test`; persisted status/timestamp and seat allocation verified after service commit | **PASS:** 1 test, 0 failures/errors/skips; BUILD SUCCESS, 2026-11-30. |
+| HTTP/API integration | Same agent argument, `-Dtest=ReservationIntegrationTests#legacyPendingWithoutDeadlineExpiresOnFirstApprovalReconciliation test`; expected 409, committed EXPIRED state, timestamp and released seats | **BLOCKED:** Tomcat could not establish its loopback connection (`SocketException: Permission denied: connect`) before the test method ran. This is an environment failure, not a product assertion result. Re-run with `backend/verify-c09.ps1` on a normal developer machine. |
+| Full automated backend check | `cd backend; .\verify-c09.ps1 -MockitoAgentJar <installed-mockito-core-jar>`; clean compile and all unit/integration tests | **BLOCKED:** `clean verify` compiled 33 main and 7 test source files; 87 test cases were discovered, with 0 assertion failures and 67 errors caused by HTTP test contexts failing to start Tomcat due the same loopback permission. The database-only integration test and pure/service tests passed in this run. |
+| CI | Look for a workflow triggered on push/PR | **NOT AVAILABLE:** this repository has no `.github/workflows` CI workflow. `backend/verify-c09.ps1` supplies a repeatable local `clean verify` command. |
+| Independent clean checkout and review | A second team member follows the README and reviews the diff | **NOT RUN:** no independent reviewer/second member is available in this execution. Do not claim review or clean-checkout reproduction. |
+
+The full release-candidate decision is **HOLD** until the blocked HTTP integration check, independent review and clean-checkout reproduction are recorded. A successful unit or database-backed check is not a substitute for those open items.
 
 ### C10 — operational behavior and logs
 

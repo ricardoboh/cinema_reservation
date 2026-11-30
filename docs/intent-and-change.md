@@ -16,7 +16,7 @@
 
 **Need:** old pending rows must not become confirmable without a valid deadline, and their missing deadline must not make availability, approval or expiration reconciliation fail with an unhandled exception.
 
-**Proposed observable rule:** a legacy `PENDING_APPROVAL` row with a null deadline is treated as invalid and expires on its first guarded reconciliation. The system records that first observation time in `expiredAt`, releases the hold through the existing lifecycle, and rejects a subsequent approval with 409. Normal rows keep the accepted rule `now >= approvalDeadline` and record the contractual deadline in `expiredAt`.
+**Accepted observable rule:** a legacy `PENDING_APPROVAL` row with a null deadline is treated as invalid and expires on its first guarded reconciliation. The system records that first observation time in `expiredAt`, releases the hold through the existing lifecycle, and rejects a subsequent approval with 409. Normal rows keep the accepted rule `now >= approvalDeadline` and record the contractual deadline in `expiredAt`.
 
 **Out of scope:** changing the normal timeout from its configured value; adding a worker, new endpoint, database engine or durable notification transport; claiming behavior for direct SQL writers; guaranteeing immediate expiry while the application is stopped.
 
@@ -31,7 +31,9 @@
 | AC-05 | Expiring a hold releases all seats atomically; the existing `(screeningId, seatId)` exclusivity rule continues to reject a conflicting live allocation. |
 | AC-06 | `DRAFT`, cancellation, authorization and valid non-expired approval behavior remain unchanged. |
 
-## Impact analysis
+## Impact analysis (C08 baseline)
+
+This matrix records the impact forecast against the frozen C08 baseline. Actual post-change behavior and implementation evidence are recorded in the C09 sections below and in [the C09 status report](06_reviews_and_status/STATUS_REPORT_C09.md).
 
 | Dimension / artifact | Decision and reason | Required delta or verification | Evidence |
 |---|---|---|---|
@@ -57,15 +59,15 @@
 
 ## Decision and review
 
-- **Recommended decision:** `ACCEPT` Option A for the legacy-row compatibility rule; keep normal timeout and deadline behavior unchanged.
-- **Decision authority:** Team Deadlock product owner — **not yet recorded**.
+- **Project decision:** Option A was selected on 2026-11-30 by the project decision maker (user). This records the decision made in the project conversation; it does not close the outstanding independent peer review.
+- **Decision authority:** Project decision maker (user; name not recorded in this artifact). **Decision date:** 2026-11-30. **Disposition:** `ACCEPT` Option A, recorded in the project conversation.
 - **Peer reviewer:** **pending**. A different team member must review the acceptance conditions, impact analysis and chosen fallback. This document does not claim that review has occurred.
 - **Review challenge to resolve:** whether immediate expiry at first reconciliation is acceptable for old records with unknown request time. If not, the team must provide a trustworthy source timestamp before selecting Option B.
-- **C08 status:** analysis and handoff are prepared; the required team decision and peer review are still open.
+- **C08 status:** Option A was selected and recorded; independent peer review remains open. Formal review completion is not claimed.
 
 ## C09 handoff
 
-If the team accepts Option A, C09 implements only this delta:
+C09 implements only this selected delta:
 
 1. Treat a `PENDING_APPROVAL` reservation with null `approvalDeadline` as due in `ExpirationService` before calling the strict pure policy.
 2. Transition it to `EXPIRED`, set `expiredAt` to the first locked observation time, publish the existing response event once, and preserve the existing transaction/seat-release rules.

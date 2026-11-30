@@ -39,9 +39,9 @@ sequenceDiagram
                         Note over E: No mutation or event
                     end
                 else legacy row has no deadline
-                    E->>P: isDue(PENDING_APPROVAL, null, observedAt)
-                    P-->>E: NullPointerException (C08 baseline gap)
-                    Note over E: Transaction fails; no expiration event commits
+                    E->>D: expire(observedAt)
+                    Note over D: status EXPIRED; expiredAt = observedAt
+                    E->>A: publishEvent(ReservationResponse.from(reservation))
                 end
             end
         else missing screening
@@ -102,6 +102,6 @@ sequenceDiagram
 
 The request diagram compresses error exits: missing references, invalid authority/input or state can stop a path before later calls. `AvailabilityController` exposes `/screenings/{screeningId}/availability`; `ReservationController` exposes the reservation paths. Due evaluation, entity mutation and event delivery inside `expireDueLocked` follow the first diagram. Business exceptions in lifecycle commands do not roll back reconciled expiration. GET and availability commit using their own transaction rules.
 
-The null-deadline branch above is the C08 AS-IS behavior. If Option A is approved, C09 changes that branch to `PENDING_APPROVAL -> EXPIRED` at the first locked observation time; the proposed target is recorded separately in [C08 / CR-08](../intent-and-change.md) and must not be mistaken for the current implementation.
+The null-deadline branch above is the implemented C09 behavior: a legacy pending row expires at the first locked observation time, emits one response event, and releases its hold when the transaction commits. The pure `PendingExpirationPolicy` remains strict for normal deadline evaluation.
 
 Traceability: `ExpirationServiceTests.batchObtainsLockBeforeLoadingPendingAndUsesClock`, `missingScreeningIsNoOp`, and the two `ReservationIntegrationTests.c05...` methods in the [design inventory](c05_detailed_design.md). Scheduler timing and recovery after process failure are not established by those tests.

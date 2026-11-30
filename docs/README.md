@@ -102,4 +102,11 @@ cinema_reservation/
 - [Change card, impact analysis, alternatives and C09 handoff](intent-and-change.md).
 - [Baseline test evidence and limits](evidence-and-evolution.md).
 - The former `STATUS_REPORT_C08.md` was a peer-review/status narrative, not the controlled-change assignment currently supplied. Its content is archived with an explicit provenance warning under [archive](archive/STATUS_REPORT_C08_LEGACY.md).
-- C08 includes a proposed rule for legacy pending rows without deadlines. The product owner and peer reviewer are not yet recorded; do not treat the proposed decision as approved.
+- C08 records the project decision maker's selection of Option A for legacy pending rows without deadlines; independent peer review remains open.
+
+## C09 - implementation, integration, CI and reproducible release
+
+- The selected C08 rule is implemented in `ExpirationService`; normal deadline behavior remains in `FinitePendingExpirationPolicy`.
+- [C09 release status and evidence](06_reviews_and_status/STATUS_REPORT_C09.md) records the implementation identity, tests, CI limitation, clean-checkout status, and release-candidate decision.
+- [C09 test map](05_verification_and_quality/C09_TEST_PLAN.md) maps the selected acceptance criteria to service, persistence and HTTP tests.
+- [C09 evidence](evidence-and-evolution.md) records commands and actual results. Do not treat blocked or not-run checks as passing.
