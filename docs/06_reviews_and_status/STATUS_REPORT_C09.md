@@ -4,7 +4,7 @@
 
 - **Selected change:** C08 / CR-08, Option A. The project decision maker selected the fail-closed rule on 2026-11-30; the decision record and outstanding independent review are in [the change card](../intent-and-change.md).
 - **Before:** `41762339a53eaca5e41e75814e172a4502f0cc7f` (merged C08 `main`).
-- **After:** pending final local commit on `exercise/c09-legacy-pending-deadline`.
+- **After:** C09 implementation commit `281529e` on `exercise/c09-legacy-pending-deadline`.
 - **Schema/configuration:** no schema migration or new configuration. The change uses the existing nullable `approvalDeadline`, H2/JPA mapping and locked expiration service.
 - **Artifact:** no release tag or distributable release candidate is declared while required evidence remains open.
 
