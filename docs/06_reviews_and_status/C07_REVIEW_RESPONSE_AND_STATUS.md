@@ -11,7 +11,7 @@ Team Deadlock; 2026-11-16. Source baseline `efef609615aed90aae3851d9a7e205345e86
 | [Křečkomat assessment](../review/C06_review) | Outgoing review of another project; introduced by `f3e1d98` | F1/F2 belong to Křečkomat, not findings against Cinema Reservation |
 | [C06 test log](../review/C06_tests.txt) | Historical Křečkomat verification output: 30 PASS / 0 FAIL | Not Cinema Reservation test output |
 | [Technical audit](../../TECHNICAL_AUDIT_REPORT.md) | Internal later technical audit accompanying fix `5dd4993` | More recent build/test evidence; not an external assessment |
-| [C08 status](STATUS_REPORT_C08.md) | Historical status text asserts an external review and completed actions | External attribution is unsupported by available original evidence; use this C07 correction for provenance. C08 file is preserved unchanged as required by task scope |
+| [Legacy status narrative](../archive/STATUS_REPORT_C08_LEGACY.md) | Historical status text asserts an external review and completed actions | External attribution is unsupported by available original evidence; the artifact is retained for provenance only | See this C07 correction and the archive warning |
 
 No original incoming independent peer review was found in tracked workspace evidence. No named reviewer, original findings list, acknowledgement or submission receipt can be inferred from a filename, Git author or status narrative. The index's former attribution to Absolute Cinema is unverified. There is no separate `PROJECT_MIDTERM_REVIEW.md` in this folder.
 

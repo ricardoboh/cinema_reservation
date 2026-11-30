@@ -48,7 +48,7 @@ Cancellation allows customers to relinquish reservations they no longer intend t
 1. **Authenticate & Lock:** System verifies caller identity (`X-User-Id`) and acquires screening lock.
 2. **Validate Ownership & State:** System verifies reservation exists, caller is owner, state $\in \{\text{DRAFT}, \text{PENDING\_APPROVAL}, \text{CONFIRMED}\}$, and $t_{\text{current}} < t_{\text{screening\_start}}$.
 3. **Update State & Release:** System updates state to `CANCELLED`, records `cancelledAt` timestamp, and removes active seat allocations/holds.
-4. **Dispatch Outbox Event:** System creates a cancellation outbox event for notification processing.
+4. **Publish outcome event:** The current code publishes a response event; the AFTER_COMMIT listener logs it. Durable outbox delivery and retry are not implemented.
 5. **Commit & Return:** Transaction commits, releasing locks. System returns `HTTP 200 OK` with updated status.
 
 ---

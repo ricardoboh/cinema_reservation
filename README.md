@@ -119,4 +119,18 @@ Build includes TypeScript checks. Management tests cover movie/hall edits, layou
 VIP and disabled seats, overlaps, independent per-screening booking, conflicts,
 approval and unsafe changes. Existing lifecycle/concurrency/expiration tests remain.
 
+## C08 controlled change
+
+The frozen C08 baseline and change analysis are recorded in
+[docs/intent-and-change.md](docs/intent-and-change.md); test results and environment
+limits are recorded in [docs/evidence-and-evolution.md](docs/evidence-and-evolution.md).
+The normal pending-approval timeout defaults to `PT60S` and is configurable through
+`demo.approval-timeout`; deadlines are capped at screening start. The C08 baseline
+is commit `895acdbe05da74aa58f6f811d53433a1c004dfd5`.
+
+The C08 analysis identified that an older file-backed H2 database may contain a
+`PENDING_APPROVAL` row with no `approvalDeadline`. The current baseline fails during
+expiration reconciliation for that row. The proposed C09 compatibility rule is
+recorded as pending team review; the current source code has not been changed for it.
+
 Coursework baseline documents in docs/ remain historical milestone records.

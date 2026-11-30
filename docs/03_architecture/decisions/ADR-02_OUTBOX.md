@@ -5,6 +5,8 @@
 **Date:** 2026-10-05  
 **Technical Context:** Asynchronous Event Messaging & External System Integration  
 
+**Implementation status at C08 baseline:** The decision remains the TO-BE architecture target. Current code uses an in-memory Spring event and AFTER_COMMIT logging; it has no `outbox_events` table, dispatcher, external delivery or retry.
+
 ---
 
 ## 1. Context & Problem Statement
