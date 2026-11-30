@@ -126,7 +126,7 @@ The reservation lifecycle evolved from Baseline v0.1 to Baseline v0.2:
 
 * **Notification Service:**
   * The system uses an external notification interface to inform registered users about final reservation state transitions (`CONFIRMED`, `CANCELLED`, `REJECTED`, `EXPIRED`).
-  * *Architectural Pattern:* Designed via the **Transactional Outbox Pattern** – outbox events are persisted in the database within the same transaction as the reservation update and dispatched asynchronously post-commit.
+  * *TO-BE architectural pattern:* ADR-02 selects a **Transactional Outbox**. It is not implemented in the current code. AS-IS, the application publishes a response event and an AFTER_COMMIT listener logs it; no external delivery, durable outbox or retry is present.
 
 ---
 

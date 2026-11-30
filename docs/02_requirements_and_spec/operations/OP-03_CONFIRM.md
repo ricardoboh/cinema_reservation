@@ -52,7 +52,7 @@ Confirm acts as the exclusive allocation boundary: it converts non-blocking draf
 3. **Evaluate Approval Policy:** System evaluates seat types across all selected seats.
 4. **Atomic Conflict Check:** System verifies that no seat in the reservation is currently allocated to another `CONFIRMED` or unexpired `PENDING_APPROVAL` reservation.
 5. **Branch Execution:**
-* **Branch A (No Approval Required):** State updated to `CONFIRMED`. Outbox event created for final confirmation notification.
+* **Branch A (No Approval Required):** State updated to `CONFIRMED`. The current code publishes a response event; the AFTER_COMMIT listener logs it. Durable outbox delivery is a target design, not implemented behavior.
 * **Branch B (Approval Required):** State updated to `PENDING_APPROVAL`, `approvalDeadline` computed and stored. Holds placed on all seats.
 
 

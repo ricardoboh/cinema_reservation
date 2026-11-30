@@ -54,9 +54,9 @@ cinema_reservation/
 │   │   ├── ARCHITECTURE_CHECKER.md     # Výstup z automatického L2 checkeru (izolace kontrolerů)
 │   │   └── RUNTIME_VERIFICATION.json   # Logy a zápisy ze skutečného spuštění verifikačních skriptů
 │   │
-│   └── 06_reviews_and_status/          # C06 & C08: Peer review a řízení projektu
+│   └── 06_reviews_and_status/          # C06/C07 review evidence; C08 legacy pointer
 │       ├── PEER_REVIEW_C06.md          # Historická interní revize; externí původ nedoložen
-│       └── STATUS_REPORT_C08.md        # C08 Executive Status Report (Slide 01–06 podklady)
+│       └── STATUS_REPORT_C08.md        # pointer to archived legacy status narrative
 │
 ├── backend/                            # Aplikační backend (Java 21 / Spring Boot)
 │   ├── mvnw
@@ -95,4 +95,11 @@ cinema_reservation/
 - C06: [odchádzajúci review Křečkomatu](review/C06_review) a [historický testový log](review/C06_tests.txt). Identita hodnotiteľov, owner dispositions a odovzdanie čakajú na potvrdenie.
 - [PEER_REVIEW_C06.md](06_reviews_and_status/PEER_REVIEW_C06.md) je historická kópia interného auditu Cinema Reservation. Neoveruje review od Absolute Cinema ani iného nezávislého tímu.
 - C07: [proveniencia, odpovede, stav a checklist externých dôkazov](06_reviews_and_status/C07_REVIEW_RESPONSE_AND_STATUS.md).
-- [Správa o dokončení C05–C07](../SWI_C05_C07_COMPLETION_REPORT.md) uvádza rozsah, overenia a otvorené podklady. C08 zostáva historickým dokumentom mimo tejto opravy; jeho externú atribúciu nepotvrdzujú dostupné dôkazy.
+- [Správa o dokončení C05-C07](../SWI_C05_C07_COMPLETION_REPORT.md) je historický záznam práce z 2026-11-16.
+
+## C08 - controlled change
+
+- [Change card, impact analysis, alternatives and C09 handoff](intent-and-change.md).
+- [Baseline test evidence and limits](evidence-and-evolution.md).
+- The former `STATUS_REPORT_C08.md` was a peer-review/status narrative, not the controlled-change assignment currently supplied. Its content is archived with an explicit provenance warning under [archive](archive/STATUS_REPORT_C08_LEGACY.md).
+- C08 includes a proposed rule for legacy pending rows without deadlines. The product owner and peer reviewer are not yet recorded; do not treat the proposed decision as approved.

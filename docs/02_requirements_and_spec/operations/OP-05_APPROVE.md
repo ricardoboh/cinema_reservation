@@ -39,6 +39,9 @@ This operation resolves delayed approval requests, converting temporary holds in
 * **REQ-08 (Authority Guard):** Only an Authorized Approver may execute this operation. Unauthorized attempts (including by the reservation owner) receive `403 Forbidden`.
 * **REQ-09 (Positive Approval):** `decision = APPROVE` atomically updates state from `PENDING_APPROVAL` to `CONFIRMED`, maintains seat allocations without release windows, and dispatches a final confirmation notification.
 * **REQ-10 (Negative Rejection):** `decision = REJECT` atomically updates state from `PENDING_APPROVAL` to `REJECTED`, releases all seat holds, and dispatches a rejection notification.
+* **C08 legacy-data amendment (proposed for C09):** A `PENDING_APPROVAL` row with a missing deadline is not approvable. Once accepted and implemented, first locked reconciliation will transition it to `EXPIRED`, record the observation time, release its seats and return 409 for a subsequent approval. The C08 baseline currently throws during reconciliation; this proposed behavior is not yet implemented.
+
+**AS-IS implementation note:** the current application publishes a `ReservationResponse` event and logs it in an AFTER_COMMIT listener. It does not deliver a durable external notification or implement an outbox/retry. The notification clauses above are accepted product intent, not a claim that delivery is implemented.
 * **BR-06 / BR-08 (Time & Stale Protection):** Decision requires $t_{\text{current}} < \text{approvalDeadline}$ and $t_{\text{current}} < t_{\text{screening\_start}}$. Deciding on an expired or cancelled reservation returns `409 Conflict`.
 
 ---
@@ -48,11 +51,11 @@ This operation resolves delayed approval requests, converting temporary holds in
 1. **Authenticate & Lock:** System verifies caller identity (`X-User-Id`) has Authorized Approver privileges and acquires screening lock.
 2. **Validate State & Deadline:** System verifies reservation exists, state is `PENDING_APPROVAL`, $t_{\text{current}} < \text{approvalDeadline}$, and $t_{\text{current}} < t_{\text{screening\_start}}$.
 3. **Execute Decision:**
-* **If APPROVE:** State transitions to `CONFIRMED`. Active seat allocations maintained. Outbox event created for final confirmation notification.
-* **If REJECT:** State transitions to `REJECTED`. Active seat holds deleted. Outbox event created for rejection notification.
+* **If APPROVE:** State transitions to `CONFIRMED`. Active seat allocations are maintained. The current implementation publishes a response event; its AFTER_COMMIT listener logs it. No durable outbox is implemented.
+* **If REJECT:** State transitions to `REJECTED`. Active seat holds are released. The current implementation publishes a response event; its AFTER_COMMIT listener logs it. No durable outbox is implemented.
 
 
-4. **Record Metadata:** System records `decisionAt` timestamp and `approverId`.
+4. **Record Metadata:** System records `decidedAt` timestamp and `decidedBy` approver ID.
 5. **Commit & Return:** Transaction commits, releasing locks. System returns `HTTP 200 OK` with updated reservation payload.
 
 ---
@@ -65,6 +68,7 @@ This operation resolves delayed approval requests, converting temporary holds in
 | **Unauthorized Caller** | `403 Forbidden` | Caller lacks Approver authority | State unchanged |
 | **Invalid Decision Value** | `400 Bad Request` | Payload decision is not `APPROVE` or `REJECT` | State unchanged |
 | **Non-Pending State** | `409 Conflict` | Reservation is in `DRAFT`, `CONFIRMED`, `CANCELLED`, etc. | State unchanged |
+| **Legacy pending row, deadline missing** | C08 baseline: reconciliation error; proposed C09 result: `409 Conflict` after fail-closed expiry | No trustworthy deadline exists | Current behavior is documented as a gap; see [C08 / CR-08](../../intent-and-change.md) |
 | **Deadline Elapsed** | `409 Conflict` | $t_{\text{current}} \ge \text{approvalDeadline}$ (Resolved as `EXPIRED`) | Reconciled as `EXPIRED` |
 
 ---

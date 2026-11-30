@@ -100,13 +100,15 @@ $$\text{approvalDeadline} = \min(t_{\text{request}} + \text{timeout}, t_{\text{s
 - At $t_{\text{current}} \ge \text{approvalDeadline}$, the hold expires automatically and transitions to `EXPIRED`, releasing all allocated resources.
 - `REJECTED`, `EXPIRED`, and `CANCELLED` are **terminal states**. Terminal reservations cannot be reopened, retried, or returned to `DRAFT`.
 
+**C08 compatibility amendment proposed for C09:** a legacy `PENDING_APPROVAL` row without a deadline is invalid and must fail closed on its first locked reconciliation. The proposed policy is to expire it at the observed time; this differs from normal expiry, which records the contractual deadline. The proposal is pending team review; see [C08 / CR-08](../intent-and-change.md).
+
 ---
 
 ### BR-09 — Observable Approval Progress & Notifications
 
 - The reservation owner must be able to observe the current state, request time, `approvalDeadline`, decision status, and effective timestamps.
 - **Notification Boundary:** Final confirmation notifications are dispatched only when a reservation enters `CONFIRMED` (via direct Confirm or Approve). Submitting a pending request does not send a final confirmation notification.
-- Rejection, cancellation, and expiration initiate their respective outcome notifications asynchronously via the **Transactional Outbox Pattern**.
+- Rejection, cancellation, and expiration publish their respective response events. **AS-IS:** the AFTER_COMMIT listener logs the event; no durable outbox or retry is implemented. **TO-BE:** ADR-02 describes the Transactional Outbox target.
 
 ---
 
@@ -115,11 +117,11 @@ $$\text{approvalDeadline} = \min(t_{\text{request}} + \text{timeout}, t_{\text{s
 | Rule ID | Name | Primary Owner / Component | Enforcement Mechanism |
 | :--- | :--- | :--- | :--- |
 | **BR-01** | Discrete Resource Scope | `Screening`, `Seat` | Composite Key `(screening_id, seat_id)` |
-| **BR-02** | Exclusive Allocation | `Reservation Management`, `Persistence` | DB `UNIQUE` constraint on `active_allocation` / `PESSIMISTIC_WRITE` lock |
+| **BR-02** | Exclusive Allocation | `Reservation Management` | AS-IS: pessimistic screening lock plus service conflict query. A global `active_allocation` table/DB uniqueness constraint is TO-BE in ADR-01 and is not implemented. |
 | **BR-03** | Creation Horizon | `ReservationService` | Pre-condition check ($t \le t_{\text{start}} - 15\text{m}$) |
 | **BR-04** | Cancellation Policy | `ReservationService` | Owner verification + time check ($t < t_{\text{start}}$) |
 | **BR-05** | Non-blocking Draft | `ReservationService` | `DRAFT` state bypasses conflict checks |
 | **BR-06** | Lifecycle Concurrency | `Reservation Management` | Atomic transactions + Statechart guards |
 | **BR-07** | Approval Authority | `ApprovalPolicy`, `ReservationService` | Role check (`X-User-Id` / Approver role) |
 | **BR-08** | Finite Hold Expiration | `PendingExpirationPolicy`, `ExpirationService` | Pure evaluation ($t \ge \text{deadline}$) + pessimistic sweep |
-| **BR-09** | Outcome Notifications | `Notification Integration` | Transactional Outbox post-commit events |
+| **BR-09** | Outcome Notifications | `Notification Integration` | AS-IS: AFTER_COMMIT response event is logged; no durable outbox/retry. Transactional Outbox is TO-BE in ADR-02. |
