@@ -1,10 +1,10 @@
-﻿# C11 validation plan — preparation only
+# C11 validation plan — preparation only
 
 All participant methods **NOT RUN**. This plan records no participant observations, findings, outcomes or verdicts. Execute a real session only in C12. Product baseline: `bd97bdf559528fe6da0b3d0d3fed23caf74ff2cf` on `docs/swi-final-completion`; this uncommitted plan is additional documentation. Team Deadlock; repository https://github.com/ricardoboh/cinema_reservation. Product: Cinema Reservation System, Phase 1 at that SHA; no separate release version is asserted.
 
 ## Shared context — private team material
 
-Intended role: a cinema customer seeking seats for a screening, then managing a change of plans. The purpose is to find an upcoming movie and reserve seats. Use the React web interface at http://127.0.0.1:5173 and the normal [README](../README.md), especially Start, Management and booking, and H2 and fixtures. Participants may consult it. This is a local university demo: customer 1 and approver 3 are fixture identities, not accounts; no authentication, payment, delivery or ticket generation exists. Account screens are previews. The browser remembers reservation IDs locally, not a server-wide account history; use the same browser throughout a story.
+Intended role: a cinema customer seeking seats for a screening, then managing a change of plans. The purpose is to find an upcoming movie and reserve seats. Use the React web interface at http://127.0.0.1:5173 and the normal [README](../../README.md), especially Start, Management and booking, and H2 and fixtures. Participants may consult it. This is a local university demo: customer 1 and approver 3 are fixture identities, not accounts; no authentication, payment, delivery or ticket generation exists. Account screens are previews. The browser remembers reservation IDs locally, not a server-wide account history; use the same browser throughout a story.
 
 Recruit an adult external person unfamiliar with this application who can use a web browser and reasonably represents a cinema customer. Ask about relevant cinema booking experience and accessibility needs, without collecting unnecessary personal information. A classmate or team acquaintance may act as a proxy if they meet the unfamiliarity condition; record the relationship and relevant experience. One proxy cannot represent all customers or provide formal customer acceptance. Obtain voluntary agreement to observe and record anonymous notes and timings, explain that the product is being assessed rather than the person, participation is optional, they may pause or withdraw, and ask before any recording. Use an arbitrary code such as P01; store consent separately from notes and omit names. Do not record without agreement.
 
@@ -215,6 +215,35 @@ Debrief responses: ______ Criteria independently/assisted/partial/interrupted: _
 This is a simulated story with demo identities and seeded screenings, no real purchase or other customer pressure. One external participant gives directional evidence, not population representativeness or formal acceptance. Rebooking may reuse an original seat; verify final allocation per screening rather than assuming every old seat is available.
 
 ## C12 evaluator checklist — private
+
+Method D is selected for C12 because the same customer must find a screening, secure two seats, interpret confirmation, respond to a change, release the original allocation and secure a new one. The continuous story tests the core lifecycle and the customer's understanding across both outcomes; it does not test the VIP approval flow. Give the participant only the separate [scenario card](C12_PARTICIPANT_SCENARIO.md), one stage at a time.
+
+Use the shared setup and readback above. Before the session record the actual commit, working-tree changes, OS, browser and time zone; confirm fixture completion and the empty reservation table. Allow 15–30 minutes. Record eligibility and relevant experience without a name. Obtain voluntary agreement to anonymous notes and timings; store any identifying consent separately. Do not record audio or video without separate agreement. Begin at the homepage in a fresh private window, with the README available. Start the timer, give the first paragraph, and observe without navigation instructions. Ask for the participant's belief before the independent SQL and availability readback. Only then present the change; keep the same database and browser. If the first stage is incomplete, do not create its reservation for the participant. Repeat observation, belief and readback, then debrief. Follow the shared assistance policy and record interruptions and assistance verbatim. Evaluate against the predeclared Method D criteria above, distinguishing independent, assisted, partial and interrupted outcomes. Preserve uncertainty and conflicting evidence.
+
+### C12 session record — private, blank until execution
+
+Anonymous ID: ______  Date/time/time zone: ______  Revision and working-tree changes: ______
+
+Environment/browser: ______  Eligibility, relationship and relevant experience: ______
+
+Voluntary agreement to anonymous notes and timings obtained (consent stored separately): ______  Separate recording agreement, if applicable: ______
+
+| Stage | Start / end / elapsed | Actions, errors, statements and timestamps | Assistance: time, exact words, reason and effect | Belief before readback | Reservation, screening and seat IDs |
+| --- | --- | --- | --- | --- | --- |
+| Initial | | | | | |
+| Change | | | | | |
+
+Independent SQL query, timestamp and rows after initial stage: ______  Availability and timestamp: ______
+
+Independent SQL query, timestamp and rows after change: ______  Availability for each relevant screening and timestamp: ______
+
+Debrief responses (each question on scenario card): ______
+
+Criteria and evidence; independent / assisted / partial / interrupted: ______
+
+Findings, supporting evidence and uncertainty: ______  Decision and rationale: ______
+
+Session-specific limitations and interruptions: ______
 
 - [ ] Record revision, working tree, environment, anonymous code and eligibility; obtain agreement.
 - [ ] Run shared setup, check fresh seed, open private browser and provide normal README.
