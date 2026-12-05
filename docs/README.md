@@ -93,6 +93,7 @@ cinema_reservation/
 ## C05–C07 — aktuálne podklady a oprava navigácie
 
 - C05: [detailný návrh](04_detailed_design/c05_detailed_design.md), [kontrakty](04_detailed_design/DESIGN_CONTRACTS.md), [expiračná politika](04_detailed_design/EXPIRATION_POLICY.md), [sekvencie](04_detailed_design/EXPIRATION_SEQUENCE.md).
+- Vybraná funkcionalita: [návrh potvrdenia, schválenia a expirácie](04_detailed_design/CONFIRMATION_DESIGN.md), vrátane väzieb na testy a ich očakávané výsledky.
 - C05 evidencia: [odvodené testy](05_verification_and_quality/DD_DERIVED_TESTS.md) a [historický návrh/checker](05_verification_and_quality/ARCHITECTURE_CHECKER.md), s upozorneniami na historické výsledky a opravy.
 - C06: [odchádzajúci review Křečkomatu](review/C06_review) a [historický testový log](review/C06_tests.txt). Identita hodnotiteľov, owner dispositions a odovzdanie čakajú na potvrdenie.
 - [PEER_REVIEW_C06.md](06_reviews_and_status/PEER_REVIEW_C06.md) je historická kópia interného auditu Cinema Reservation. Neoveruje review od Absolute Cinema ani iného nezávislého tímu.

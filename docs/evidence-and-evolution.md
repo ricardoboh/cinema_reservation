@@ -1,5 +1,7 @@
 # Evidence and evolution
 
+The placeholder `<MAVEN_REPOSITORY>` in the historical commands below replaces the original user's absolute Maven repository path. Substitute the current machine's local Maven repository path to reproduce; the recorded commands and outcomes are otherwise unchanged.
+
 ## C08 â€” baseline and test record
 
 **Baseline before C08:** `main` at `895acdbe05da74aa58f6f811d53433a1c004dfd5` (2026-11-16), clean. Specification: C02 v0.2, BR-06/BR-08/BR-09 and OP-05. Project target: Java 21; observed runtime: Temurin 25.0.2, Maven Wrapper 3.9.16. Test database: isolated H2 `jdbc:h2:mem:cinema-test`, schema created by Hibernate; no versioned migration is present. Default approval timeout is `PT60S` unless `demo.approval-timeout` overrides it; deadline is capped at screening start.
@@ -17,7 +19,7 @@ Reproduction command for the blocked integration check:
 
 ```powershell
 cd backend
-.\mvnw.cmd "-DargLine=-javaagent:C:\Users\radue\.m2\repository\org\mockito\mockito-core\5.23.0\mockito-core-5.23.0.jar" "-Dtest=ReservationIntegrationTests#approvalDeadlineBoundaryAndAvailability" test
+.\mvnw.cmd "-DargLine=-javaagent:<MAVEN_REPOSITORY>\org\mockito\mockito-core\5.23.0\mockito-core-5.23.0.jar" "-Dtest=ReservationIntegrationTests#approvalDeadlineBoundaryAndAvailability" test
 ```
 
 The Mockito agent avoids dynamic self-attachment on this JDK. The remaining blocker is the embedded server's loopback socket. Do not mark the integration case PASS unless its report is produced outside this restricted environment.
@@ -53,7 +55,7 @@ Complete these sections only when the corresponding exercise is reached. Store a
 
 | Check | Command / expected | Actual result |
 |---|---|---|
-| Service and pure-policy tests | `cd backend; .\mvnw.cmd "-DargLine=-javaagent:C:\Users\radue\.m2\repository\org\mockito\mockito-core\5.23.0\mockito-core-5.23.0.jar" "-Dtest=ExpirationServiceTests,PendingExpirationPolicyTests" test`; 13 tests pass | **PASS:** 13 tests, 0 failures/errors/skips; BUILD SUCCESS, 2026-11-30. |
+| Service and pure-policy tests | `cd backend; .\mvnw.cmd "-DargLine=-javaagent:<MAVEN_REPOSITORY>\org\mockito\mockito-core\5.23.0\mockito-core-5.23.0.jar" "-Dtest=ExpirationServiceTests,PendingExpirationPolicyTests" test`; 13 tests pass | **PASS:** 13 tests, 0 failures/errors/skips; BUILD SUCCESS, 2026-11-30. |
 | H2/JPA persistence integration | Same agent argument, `-Dtest=LegacyDeadlinePersistenceIntegrationTests test`; persisted status/timestamp and seat allocation verified after service commit | **PASS:** 1 test, 0 failures/errors/skips; BUILD SUCCESS, 2026-11-30. |
 | HTTP/API integration | Same agent argument, `-Dtest=ReservationIntegrationTests#legacyPendingWithoutDeadlineExpiresOnFirstApprovalReconciliation test`; expected 409, committed EXPIRED state, timestamp and released seats | **BLOCKED:** Tomcat could not establish its loopback connection (`SocketException: Permission denied: connect`) before the test method ran. This is an environment failure, not a product assertion result. Re-run with `backend/verify-c09.ps1` on a normal developer machine. |
 | Full automated backend check | `cd backend; .\verify-c09.ps1 -MockitoAgentJar <installed-mockito-core-jar>`; clean compile and all unit/integration tests | **BLOCKED:** `clean verify` compiled 33 main and 7 test source files; 87 test cases were discovered, with 0 assertion failures and 67 errors caused by HTTP test contexts failing to start Tomcat due the same loopback permission. The database-only integration test and pure/service tests passed in this run. |
