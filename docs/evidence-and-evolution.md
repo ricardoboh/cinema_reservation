@@ -85,10 +85,71 @@ On 2026-12-05, in `backend`, ran `powershell.exe -NoProfile -ExecutionPolicy Byp
 The user subsequently supplied the C09 assignment requirements in conversation. The original assignment document itself was unavailable; the current [status mapping](06_reviews_and_status/STATUS_REPORT_C09.md) compares the supplied requirements with evidence and open participation.
 ### C10 â€” operational behavior and logs
 
-- Operational scenario and expected evidence:
-- Log fields reviewed against code:
-- Privacy/secrets check:
-- Actual run and result:
+**Trial:** 2026-12-05, branch `docs/swi-final-completion`, tested commit `87b899c86298682d44a0630c051668ec1d131209`, clean working tree at start. Windows 11, OpenJDK 23.0.1, H2 2.4.240. The existing packaged application was started with a new temporary file database, `ddl-auto=update`, port 18080, and the `dev` profile only for initial fixtures. The subsequent starts used the default profile and the same file with `IFEXISTS=TRUE`, avoiding reseeding. The default developer database was not used. Initial fixture: user 1, screening 1 on 2026-12-06, standard seats 1 and 2. Expectations were set before execution: confirmation succeeds and makes seat 1 unavailable; a competing confirmation returns 409 and remains a draft; a missing database prevents startup and a valid database allows recovery; restart preserves confirmation and permits another booking.
+
+| Situation | Expected and actual outcome | How correctness was verified | What do logs show / is logging needed? |
+|---|---|---|---|
+| Successful operation | **PASS:** create returned 201 `{"id":1}`; confirmation returned 200, reservation 1 `CONFIRMED`, screening 1, seat 1. | Availability returned seat 1 `UNAVAILABLE`; offline H2 query found `(1, 1, CONFIRMED, 1)` after stopping the server. | The existing after-commit notification log records the confirmation. Routine success logging is not essential for correctness; HTTP and database state establish the outcome. |
+| Conflict rejection | **PASS:** second create returned 201 `{"id":2}`; confirm returned 409 `{"detail":"A selected seat is already held or confirmed for this screening.","instance":"/reservations/2/confirm","status":409,"title":"Conflict"}`. | Offline query found reservation 1 `CONFIRMED`, reservation 2 `DRAFT`, both referencing seat 1; count of confirmed allocations for screening 1/seat 1 was 1. | This is an ordinary business rejection; the HTTP response is sufficient and an error log is unnecessary. The existing confirmation log does not establish the conflict or uniqueness. |
+| Database failure and recovery | **PASS, startup-failure variant:** starting a separate instance on 18081 with a nonexistent file and `IFEXISTS=TRUE` failed; a GET availability request timed out without an HTTP response. A subsequent valid-database instance started and served requests. No write was attempted against the failed instance. | Failure logs and process termination establish startup failure, not a runtime transaction failure. Successful GET and subsequent booking against the valid database establish recovery; offline queries establish its state. | A technical failure needs diagnostics. Hibernate reported time, component, SQLState 90146 and missing database; Spring reported `Application run failed`. No additional logging event was necessary. |
+| Restart and recovery | **PASS for the observed reservation:** reservation 1 was confirmed before shutdown; after starting with the same file, GET returned 200 `CONFIRMED` with seat 1, and availability remained `UNAVAILABLE`. A further create returned 201 `{"id":33}` and confirm returned 200 `CONFIRMED` for seat 2. | Offline H2 queries before and after restart independently found reservation 1 and seat 1; the final query also found reservation 33 `CONFIRMED` with seat 2. | Startup logs identify successful Tomcat/application startup; the notification log records confirmation. `Stop-Process` did not produce graceful shutdown logs, so those logs cannot prove a clean shutdown or persistence. |
+
+Relevant excerpts (local time, synthetic fixture IDs):
+
+```text
+2026-12-05T13:42:26.965+01:00 INFO  c.r.c.service.NotificationService : Notification: reservation 1 for user 1 is CONFIRMED
+2026-12-05T13:43:18.518+01:00 WARN  org.hibernate.orm.jdbc.error : HHH000247: ErrorCode: 90146, SQLState: 90146
+2026-12-05T13:43:18.579+01:00 ERROR o.s.boot.SpringApplication : Application run failed
+2026-12-05T13:43:23.552+01:00 INFO  o.s.boot.tomcat.TomcatWebServer : Tomcat started on port 18080 (http) with context path '/'
+```
+
+The failure log also identified `JdbcSQLNonTransientConnectionException` and the missing temporary database with `IFEXISTS=true`. No credentials or real personal data were used. Existing notification logging includes a user ID; no new logging was added.
+
+**Commands and evidence:** From the repository root, create a unique empty temporary directory and set `$d` to its absolute path with forward slashes; set `$jar` to the absolute `backend/target/cinema-reservation-0.0.1-SNAPSHOT.jar` and `$h2` to the local H2 2.4.240 jar. The actual run used `Start-Process java` with redirected logs and `-WindowStyle Hidden`, working directory `backend`, with these arguments:
+
+```powershell
+java -jar $jar --spring.profiles.active=dev "--spring.datasource.url=jdbc:h2:file:$d/cinema" --spring.jpa.hibernate.ddl-auto=update --server.port=18080
+# Restart, after stopping the first process:
+java -jar $jar "--spring.datasource.url=jdbc:h2:file:$d/cinema;IFEXISTS=TRUE" --server.port=18080
+# Separate failure trial:
+java -jar $jar "--spring.datasource.url=jdbc:h2:file:$d/cinema-missing;IFEXISTS=TRUE" --server.port=18081
+```
+
+After startup, the actual HTTP calls used `Invoke-WebRequest -UseBasicParsing`: POST `/reservations` with `Content-Type: application/json` and `{"userId":1,"screeningId":1,"seatIds":[1]}` twice; POST `/reservations/1/confirm` and `/reservations/2/confirm` with `X-User-Id: 1`; GET `/reservations/1` with that header and GET `/screenings/1/availability`. After restart the same create/confirm calls used seat 2 and the returned ID. The failed instance was probed with `Invoke-WebRequest -UseBasicParsing http://localhost:18081/screenings/1/availability -TimeoutSec 3` (timeout). IDs may differ on reproduction; always use the ID returned by create. Offline, after stopping the application, the independent query was:
+
+```powershell
+java -cp $h2 org.h2.tools.Shell -url "jdbc:h2:file:$d/cinema;IFEXISTS=TRUE" -user sa -sql "SELECT r.id,r.screening_id,r.status,rs.seat_id FROM reservation r JOIN reservation_seats rs ON r.id=rs.reservation_id ORDER BY r.id; SELECT COUNT(*) AS confirmed_allocations FROM reservation r JOIN reservation_seats rs ON r.id=rs.reservation_id WHERE r.screening_id=1 AND rs.seat_id=1 AND r.status='CONFIRMED'"
+```
+
+Before restart the rows were `(1,1,CONFIRMED,1)` and `(2,1,DRAFT,1)`; the count was 1. The final query also returned `(33,1,CONFIRMED,2)`.
+
+**Limitations and remaining action:** Windows `Stop-Process` abruptly terminated the JVM; no graceful shutdown was observed. In an intermediate attempt, create returned 201 for draft 33, a mistakenly hard-coded confirmation of ID 3 returned 404, and immediate termination was followed by an offline query in which draft 33 was absent. Its cause was not established; this is a durability risk under abrupt termination, not evidence of graceful shutdown. The later create of seat 2 returned ID 33 and was successfully confirmed and independently observed. Do not retry an uncertain write without checking authoritative state. Repeat with a graceful shutdown and investigate the immediate-termination durability observation before relying on crash durability. The startup-failure variant does not demonstrate a database outage during a live transaction. C09 human-dependent actions remain outstanding.
+
+Technical failures and lifecycle diagnostics are worth logging; routine business rejections need no error log. The observed logs establish startup, failure diagnosis and an after-commit notification, not database contents or seat exclusivity. HTTP responses and independent database queries were required for those claims.
+
+#### C10 follow-up: graceful restart and missing draft
+
+**2026-12-05 — PASS for graceful restart; missing draft not reproduced.** Tested branch `docs/swi-final-completion` at `87b899c86298682d44a0630c051668ec1d131209`, with the existing uncommitted C10 documentation; Windows, OpenJDK 23.0.1 and H2 2.4.240. The previously built application JAR had SHA-256 `a2269e278af413ca68d5709b8dfdfdc9828ff3e5ee185ae6201b1d5bfe337014`. A new temporary H2 file was seeded once using the dev profile as in the earlier trial, then that bootstrap process was gracefully stopped. Both measured starts used exactly the same default-profile configuration: `jdbc:h2:file:<temporary-directory>/cinema;IFEXISTS=TRUE;AUTO_SERVER=TRUE`, `--spring.application.admin.enabled=true`, and `--server.port=18080`. `AUTO_SERVER` enabled an independent H2 Shell connection while the application held the file; it was not a durability setting. The default `ddl-auto=update` and default H2 durability settings were retained. No developer database was used.
+
+Before shutdown, create returned HTTP 201 `{"id":1}` and confirmation returned HTTP 200 with `id:1`, `screeningId:1`, `seatIds:[1]`, `status:"CONFIRMED"`, and `createdAt:"2026-12-05T12:48:11.258209Z"`. Availability reported seat 1 `UNAVAILABLE`. An independent H2 Shell connection while the application was running returned `(id=1, screening_id=1, status=CONFIRMED, seat_id=1)`, establishing a committed row visible to a separate connection.
+
+The application's Spring Boot admin MBean requested shutdown. The application log showed `Application shutdown requested`, `Graceful shutdown complete`, `Closing JPA EntityManagerFactory`, and `HikariPool-1 - Shutdown completed` at 13:48:33 +01:00. The JVM was no longer present; a separate offline H2 Shell opened the file and returned the same row. The requesting JMX client exited 1 with `java.rmi.UnmarshalException` / `Connection reset` as the target terminated; the application logs and process check, rather than the client exit code, establish the observed shutdown. This shows the pool closed and the file could be reopened; it is not a physical-storage flush measurement.
+
+After restart using the identical measured configuration, GET `/reservations/1` returned HTTP 200 with the same ID, `CONFIRMED` state and seat 1; availability again reported `UNAVAILABLE`. A further create returned HTTP 201 `{"id":2}` and confirmation returned HTTP 200 with `id:2`, `screeningId:1`, `seatIds:[2]`, `status:"CONFIRMED"`. An independent online query returned `(1,1,CONFIRMED,1)` and `(2,1,CONFIRMED,2)`.
+
+To investigate abrupt termination separately, a create for seat 3 returned HTTP 201 `{"id":3}`; the process was immediately terminated with `Stop-Process` and an offline query using the actual returned ID found `(3,1,DRAFT,3)`. Thus this one attempt **did not reproduce** the earlier missing draft. Unlike the graceful run, it did not independently query ID 3 before termination, and it cannot establish a crash-durability guarantee or the cause of the earlier result. The earlier hard-coded confirmation of ID 3 instead of returned ID 33 was a procedure error, but does not explain the missing row. H2 write buffering or timing is a hypothesis, not an established cause. A successful response and the service's `@Transactional` boundary indicate a completed application transaction; independent visibility establishes committed state, while physical persistence through power loss or hardware failure requires a different experiment. No changes to application transactions or database durability settings were made.
+
+Reproduction of this follow-up: use a new temporary directory `$d`, the existing `$jar` and `$h2` variables from the preceding commands, and seed the file with the preceding dev-profile command plus `--spring.application.admin.enabled=true`. Gracefully stop that bootstrap instance, then start the measured instance and its restart with the same arguments:
+
+```powershell
+java -jar $jar "--spring.datasource.url=jdbc:h2:file:$d/cinema;IFEXISTS=TRUE;AUTO_SERVER=TRUE" --spring.application.admin.enabled=true --server.port=18080
+# Independent H2 query, both online and offline (omit AUTO_SERVER for the offline query):
+java -cp $h2 org.h2.tools.Shell -url "jdbc:h2:file:$d/cinema;IFEXISTS=TRUE;AUTO_SERVER=TRUE" -user sa -sql "SELECT r.id,r.screening_id,r.status,rs.seat_id FROM reservation r JOIN reservation_seats rs ON r.id=rs.reservation_id ORDER BY r.id"
+```
+
+The HTTP commands were the preceding C10 `Invoke-WebRequest` calls, taking each confirm path from the returned create ID. For graceful shutdown a temporary Java helper used JDK `VirtualMachine.attach(pid)`, `startLocalManagementAgent()`, then a local JMX connection to invoke `shutdown` on `org.springframework.boot:type=Admin,name=SpringApplication`; it was compiled with `javac --add-modules jdk.attach GracefulStop.java` and run with `java --add-modules jdk.attach -cp <temporary-directory> GracefulStop <pid>`. Check the process and shutdown log before reopening the file. The abrupt test used create for seat 3 followed immediately by `Stop-Process -Id <pid>` and the same H2 query filtered by the returned ID. The temporary helper, logs and database were removed after the trial.
+
+**Remaining limitation:** the original missing draft remains unexplained and crash/power-loss durability was not established. The graceful restart requirement is now verified; the separate startup-failure limitation and C09 human-dependent actions remain as recorded above.
 
 ### C11 â€” validation plan
 
