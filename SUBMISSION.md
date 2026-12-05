@@ -1,13 +1,21 @@
-﻿## 1. Identification
+# Final Project Submission — Deadlock
 
-**Cinema Reservation System** is a cinema screening and seat reservation demo. Team: **Deadlock**; exercise group: **not established in the available project records**. The project and team are corroborated by the [project frame](docs/01_domain_and_frame/PROJECT_FRAME.md). The following member details were supplied for this submission; the inspected project records did not independently verify the names or IDs:
+## 1. Identification
+
+**Project:** Cinema Reservation System — a cinema screening and seat reservation demo.
+
+**Team:** Deadlock
+
+**Exercise group:** Not specified.
+
+**Team members:**
 
 - Dominik Kontrik — KON0500
 - Petr Michalík — MIC0465
 - Richard Bohunovský — BOH0162
 - Radek Skalík — SKA0216
 
-Repository: https://github.com/ricardoboh/cinema_reservation. Audited source revision before this submission document: `d853e8be5d8b1f150e614f3b9771b8c86ffcc9f5`, branch `docs/swi-final-completion`. The [final audit](docs/FINAL_AUDIT.md) itself inspected `bb876230541a2cd1e6c04bdef3c433d56b952fe3` and records subsequent documentation remediation. The final submission revision does not yet exist; identify the actual merge revision after merging and packaging. Historical test revisions below are not that future revision.
+Repository: https://github.com/ricardoboh/cinema_reservation. The source revision audited before this submission document is `d853e8be5d8b1f150e614f3b9771b8c86ffcc9f5` on `docs/swi-final-completion`. The [final audit](docs/FINAL_AUDIT.md) inspected `bb876230541a2cd1e6c04bdef3c433d56b952fe3` and records subsequent documentation remediation. The final packaged revision remains to be identified after merge and packaging; historical test revisions below identify the versions actually tested.
 
 Build and run: [README — Start](README.md#start-windows-powershell); tests and frontend checks: [README — Checks](README.md#checks). The [independent checkout procedure](README.md#c09-independent-clean-checkout-procedure-windows-powershell) is an instruction, not an executed independent result. Fixtures and databases: [README — H2 and fixtures](README.md#h2-and-fixtures), [demo fixtures](backend/src/main/java/com/reservedbytes/cinema_reservation/service/DemoFixtures.java), [default configuration](backend/src/main/resources/application.yaml), [dev configuration](backend/src/main/resources/application-dev.yaml), and [test configuration](backend/src/test/resources/application.yaml). Dev data is disposable; the default H2 database is file-backed.
 
@@ -21,7 +29,7 @@ YES means supported for the documented demo scope; PARTLY identifies a material 
 | Check Availability | YES | YES | YES | YES | [OP-02](docs/02_requirements_and_spec/operations/OP-02_AVAILABILITY.md); `ReservationService.availability`; `availabilityTracksOnlyConfirmedAndCancellationPreservesHistory`, `dueExpirationIsResolvedForAvailabilityAndNewAcquisitionWithoutDecision`. Observation is not a future guarantee. |
 | Confirm Reservation | YES | PARTLY | YES | YES | [OP-03](docs/02_requirements_and_spec/operations/OP-03_CONFIRM.md), V-03.1–V-03.4; `confirm`; `concurrentConflictingConfirmationsHaveOneWinner`, `mixedConflictDoesNotPartiallyAllocate`. Complete confirm-specific sequence/class design is not established. |
 | Cancel Reservation | YES | YES | YES | YES | [OP-04](docs/02_requirements_and_spec/operations/OP-04_CANCEL.md); `cancel`; `availabilityTracksOnlyConfirmedAndCancellationPreservesHistory`, `concurrentConfirmCancelLeavesCancelledAndNeverResurrects`. History remains. |
-| Approval workflow, C02 v0.2 | YES | YES | PARTLY | PARTLY | [OP-05](docs/02_requirements_and_spec/operations/OP-05_APPROVE.md); `approval`; `mixedReservationHoldsAllSeatsAndApprovalPreservesHoldAndHistory`, `unauthorizedAndInvalidDecisionsDoNotChangePendingOrHold`. Demo header identity is untrusted; notifications are logs, not delivery. |
+| Approval workflow, C02 v0.2 | YES | YES | PARTLY | PARTLY | [OP-05](docs/02_requirements_and_spec/operations/OP-05_APPROVE.md); `approval`; `mixedReservationHoldsAllSeatsAndApprovalPreservesHoldAndHistory`, `unauthorizedAndInvalidDecisionsDoNotChangePendingOrHold`. Approval and rejection are verified; the specified outcome notifications are logged but not delivered. Demo header identity is untrusted. |
 | Reservation transitions | YES | YES | YES | YES | [v0.2 state model](docs/02_requirements_and_spec/baseline_v0.2/c02_baseline_v0.2.md#3-reservation-state-model-v02); [state ownership](docs/03_architecture/views/STATE_OWNERSHIP.md); lifecycle tests in [product trace](docs/FINAL_AUDIT.md#product-and-lifecycle-trace). |
 | Seat allocation and conflicts | YES | YES | YES | PARTLY | BR-02; [ADR-01](docs/03_architecture/decisions/ADR-01_EXCLUSIVITY.md); `concurrentConflictingConfirmationsHaveOneWinner` and `mixedConflictDoesNotPartiallyAllocate`. Screening lock and queries protect service-mediated writes; target database uniqueness is not implemented. |
 | Pending expiration | YES | YES | YES | YES | [expiration contracts](docs/04_detailed_design/DESIGN_CONTRACTS.md); [C09 test map](docs/05_verification_and_quality/C09_TEST_PLAN.md); `approvalDeadlineBoundaryAndAvailability`, `legacyPendingWithoutDeadlineExpiresOnFirstApprovalReconciliation`. Old-file upgrade is untested. |
@@ -47,7 +55,7 @@ Service and test names in this table refer to [ReservationService](backend/src/m
 | Related findings and controlled changes | [C07 review response](docs/06_reviews_and_status/C07_REVIEW_RESPONSE_AND_STATUS.md), Responses; [C08 change card](docs/intent-and-change.md), Alternatives and Decision; [C09 status](docs/06_reviews_and_status/STATUS_REPORT_C09.md), Review and decision record. Independent review and owner dispositions remain pending. |
 | Operational and validation evidence | [Evidence log](docs/evidence-and-evolution.md), C10 operational behavior and logs, C11 preparation and C12 technical preflight; [C11 plans](docs/05_verification_and_quality/C11_VALIDATION_PLAN.md); [C12 card](docs/05_verification_and_quality/C12_PARTICIPANT_SCENARIO.md). HTTP/H2 checks and partial browser startup are technical checks; participant validation is NOT RUN. |
 
-The full browser lifecycle, old-file schema upgrade, live transaction outage and crash/power-loss durability remain unverified. Service locking does not protect direct database writers; notifications only log after commit. The user and approver identities are demo headers, not authentication. See [final audit](docs/FINAL_AUDIT.md) for the full evidence and limitations.
+See the [final audit](docs/FINAL_AUDIT.md) for the complete evidence and limitations.
 
 ## 4. Index of existing deliverables
 
@@ -67,8 +75,10 @@ The full browser lifecycle, old-file schema upgrade, live transaction outage and
 
 ## 5. Final engineering conclusion
 
-The project can support a local technical demonstration of reservation creation, confirmation, approval, expiration and cancellation, within the demo identity and notification limits. The automated tests, committed-state checks and historical HTTP/H2 operational trials cited above support that scope; only the browser home page has been checked in the final audit, so a full browser walkthrough remains to be demonstrated.
+The project implements and supports a local demonstration of reservation creation, availability, confirmation, approval, rejection, expiration and cancellation. The selected confirmation lifecycle is supported by 87 passing backend tests, a successful frontend build and lint, and the recorded HTTP/H2 operational checks. The full browser lifecycle has not been verified, and C12 participant validation remains **NOT RUN**.
 
-The key C08 decision was to expire legacy pending reservations with no deadline on first locked reconciliation. This fails closed and releases a stale hold, but sacrifices the old request and cannot restore expired data through a code rollback. The actual old-file upgrade remains untested.
+The design uses a screening lock and service queries to protect seat allocation, retaining reservation history when holds are released. For legacy pending reservations without a deadline, C08 chose expiry on first locked reconciliation: this releases stale holds safely but sacrifices the original request and cannot restore expired data through a code rollback. The actual old-file upgrade remains untested.
 
-Technical demo readiness is supported with those qualifications. Formal assignment completeness is not established: original materials, independent review and reproduction, dispositions, the six-slide presentation and C12 participant validation remain outstanding. These gaps risk unreproducible results, undiscovered usability problems and incomplete grading evidence. Production readiness is not supported: identity and administration are unprotected, notifications are not delivered, and durability and upgrade behavior are not fully established. The recorded release recommendation remains **HOLD** pending independent review, clean-checkout reproduction and an actual release owner decision; no owner approval is claimed. Final review may assess this evidence now, but merge and packaging should follow the team's resolution or explicit acceptance of the outstanding gaps and identification of the final revision.
+For the university submission, outstanding assignment evidence includes independent review and reproduction, owner dispositions, the missing six-slide presentation, C12 participant validation and confirmation of conformity where original assignment materials are missing. The exercise index identifies the specific gaps. The recorded release recommendation remains **HOLD** pending independent review, clean-checkout reproduction and a release owner decision; no approval is claimed.
+
+Production release readiness requires further work: demo identity headers and unprotected administration do not provide authentication, outcome notifications are logged rather than delivered, and database uniqueness, old-file upgrade, live transaction outage and crash/power-loss durability are not established. Service locking does not protect direct database writers. These limitations do not prevent presenting the documented local demo as a university submission, but they constrain any production release.
