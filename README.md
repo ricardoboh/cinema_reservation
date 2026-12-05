@@ -121,6 +121,54 @@ Build includes TypeScript checks. Management tests cover movie/hall edits, layou
 VIP and disabled seats, overlaps, independent per-screening booking, conflicts,
 approval and unsafe changes. Existing lifecycle/concurrency/expiration tests remain.
 
+
+### C09 independent clean-checkout procedure (Windows PowerShell)
+
+Another team member should run this in a new directory, with Git, JDK 21+, Node 22.12+ and npm installed, network access to the Git, Maven and npm registries, and loopback access. The commit below is the tested code; the current documentation changes must first be made available to the reviewer separately or through a later committed revision. Record the actual revision reviewed. Do not use an existing checkout or database.
+
+```powershell
+git clone https://github.com/ricardoboh/cinema_reservation.git cinema-c09-review
+cd cinema-c09-review
+git checkout --detach 0ae7a691e93f7c31d362c648745a95d59e770cb0
+git rev-parse HEAD
+git status --short
+java -version
+node --version
+npm.cmd --version
+cd backend
+.\mvnw.cmd --version
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\verify-c09.ps1
+cd ..\frontend
+npm.cmd ci
+npm.cmd run lint
+npm.cmd run build
+```
+
+Expect the stated SHA, a clean status before building, `BUILD SUCCESS` and zero test failures/errors/skips, followed by successful lint and production build. Maven Wrapper downloads Maven and dependencies as needed; `npm.cmd ci` installs the locked frontend dependencies. This script uses a process-only policy bypass and runs `clean verify`; it requires local Maven repository write access and HTTP loopback. If self-attachment is disallowed, pass `-MockitoAgentJar <absolute-path-to-mockito-core-jar>` after the script path. Record exact commands, environment, SHA, totals, failures and date; do not report an unexecuted result.
+
+The tests create and drop an isolated in-memory H2 database. No separate database installation or credentials are required. For a disposable smoke check, from the clean checkout use two terminals:
+
+```powershell
+# Terminal 1, from repository root
+cd backend
+java -jar target/cinema-reservation-0.0.1-SNAPSHOT.jar --spring.profiles.active=dev
+```
+
+```powershell
+# Terminal 2, from repository root
+cd frontend
+npm.cmd run dev
+```
+
+After startup, in a third PowerShell terminal run:
+
+```powershell
+(Invoke-WebRequest -UseBasicParsing http://localhost:8080/v3/api-docs).StatusCode
+(Invoke-WebRequest -UseBasicParsing http://localhost:8080/movies).StatusCode
+(Invoke-WebRequest -UseBasicParsing http://127.0.0.1:5173/).StatusCode
+```
+
+Each should return `200`; `/movies` should return seeded demo movies. Stop both servers with Ctrl+C. The dev database resets on restart. The default profile instead uses file-backed `backend/data/cinema-reservation` and Hibernate `update`; do not point this smoke test at an existing database. These smoke commands are instructions, not a claim of independent execution.
 ## C08 controlled change
 
 The frozen C08 baseline and change analysis are recorded in

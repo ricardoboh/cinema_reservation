@@ -1,0 +1,18 @@
+﻿# Architecture conformance and view inventory
+
+Assessment on 2026-12-05 against source in this checkout. The original C03/C04 assignment is unavailable, so its required view list and formal completeness cannot be established. No separate C04 Quality & Measurement deliverable is required by the final assignment. No independent architecture review is claimed.
+
+| View / evidence | Existing artifact and interpretation |
+|---|---|
+| Historical AS-IS | [C03 Part A](c03_part_a_mapping.md) records the earlier design analysis; its method names, notification arrow and claimed hazards are not a current executable trace. |
+| Context / target | [G1](views/CONTEXT_DIAGRAM.md) and [C03 G1–G4 and alternatives](c03_architecture_full.md) depict the proposed system, including external notification. |
+| Static / target | [G2](views/STATIC_VIEW.md); active-allocation uniqueness and outbox are target choices in [ADR-01](decisions/ADR-01_EXCLUSIVITY.md) and [ADR-02](decisions/ADR-02_OUTBOX.md). |
+| State / lifecycle | [G3](views/STATE_OWNERSHIP.md) and [domain rules](../01_domain_and_frame/DOMAIN_RULES.md), including C09 legacy expiry. |
+| Runtime / deployment | [G4](views/RUNTIME_MAPPING.md) is target and contains obsolete port/scheduler details; current mapping below. |
+| Scenario, sequence, class and detailed design | [OP-03](../02_requirements_and_spec/operations/OP-03_CONFIRM.md), [C05 class and design](../04_detailed_design/c05_detailed_design.md), [expiration sequences](../04_detailed_design/EXPIRATION_SEQUENCE.md) and [contracts](../04_detailed_design/DESIGN_CONTRACTS.md). C05 is the expiration unit, not a complete confirm class design. C03 H1/H2 do not supply a verified complete confirm sequence/class design; do not infer an original assignment requirement from that. |
+
+## Current implementation and conformance
+
+The React/Vite browser client calls the Spring Boot HTTP controllers. ReservationController delegates lifecycle operations to ReservationService; AvailabilityController invokes expiration reconciliation and availability; CinemaController delegates management to CinemaManagement. ReservationService uses Spring Data repositories and a pessimistic screening lock, then conflict queries and JPA transaction commit. Reservation retains seat links and state; active queries release terminal reservations logically. ExpirationService and ExpirationSweep reconcile due holds. NotificationService listens after commit and logs; no durable outbox or external gateway exists. Default H2 is file-backed; dev uses disposable in-memory H2. The current frontend proxy and backend configuration are in `frontend/vite.config.ts` and `backend/src/main/resources/application*.yaml`; the current scheduler fallback is one second and dev explicitly sets one second.
+
+Source inspection of the three controllers on 2026-12-05 found no direct repository or Spring Data imports. CinemaController imports `model.*`, so the historical stricter rule forbidding persistence entities in controllers is **not conformed to**. This import inspection is limited evidence, not a dependency-graph analysis or an independent review. The formerly reported `backend/check_architecture.py` is absent, so its historical two-controller PASS cannot be rerun and does not establish present conformance. ADR-01 database-enforced active-allocation uniqueness, ADR-02 outbox delivery, and the proposed Redis holds in [ADR-03](decisions/ADR-03_REDIS_HOLDS.md) are not implemented. Service-mediated locking does not prevent bypass by a writer outside that protocol. No new diagram is needed to duplicate the existing views; the missing formal C04 requirements and independent review remain unresolved.

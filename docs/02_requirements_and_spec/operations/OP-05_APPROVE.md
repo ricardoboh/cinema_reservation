@@ -1,4 +1,3 @@
-```markdown
 # OP-05 — Approve / Reject Reservation Specification
 
 **Domain Operation:** Approve or Reject Pending Reservation  
@@ -28,7 +27,7 @@ This operation resolves delayed approval requests, converting temporary holds in
     "decision": "APPROVE"
   }
 
-```
+  ```
 
 *(OR `"decision": "REJECT"`)*
 
@@ -80,5 +79,3 @@ This operation resolves delayed approval requests, converting temporary holds in
 * **Scenario V-05.3 (Unauthorized Decision):** Reservation owner (User 1) attempts to approve their own pending reservation $\rightarrow$ `403 Forbidden`, state remains `PENDING_APPROVAL`.
 * **Scenario V-05.4 (Late Approval):** `approvalDeadline` passed 10 seconds ago. Approver submits `APPROVE` $\rightarrow$ `409 Conflict`, reservation reconciled to `EXPIRED`, seats released.
 * **Scenario V-05.5 (Race Condition):** Approver submits `APPROVE` simultaneously as owner submits `CANCEL` $\rightarrow$ Exactly one operation succeeds; second gets `409 Conflict`.
-
-```

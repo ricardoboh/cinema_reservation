@@ -1,6 +1,6 @@
 # React frontend
 
-See [Phase 1 guide](../docs/cinema-management.md) for startup, demo administration, APIs, booking and limitations.
+See [the project guide](../README.md) for startup, demo administration, APIs, booking and limitations.
 
 Routes: /, /movies, /movies/:id, /book/:screeningId, /reservations, /approver, /admin, /admin/movies, /admin/halls, /admin/screenings. Dark/light theme persists in local storage.
 

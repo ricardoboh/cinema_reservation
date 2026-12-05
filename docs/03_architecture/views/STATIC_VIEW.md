@@ -1,5 +1,7 @@
 # G2 — Static Architecture View
 
+> This is the C03 **target** view, not a description of current enforcement. Current code uses screening locks and state-based conflict queries; it has no active-allocation uniqueness table or outbox dispatcher. Availability also reconciles due expirations. See [final audit](../../FINAL_AUDIT.md) and [C05 design](../../04_detailed_design/c05_detailed_design.md) for implemented behavior.
+
 **Team:** Deadlock  
 **Domain:** Cinema Seat Reservation System  
 **View Purpose:** Logical Component Decomposition, Responsibility Assignment, and Internal Dependencies

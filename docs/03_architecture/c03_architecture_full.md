@@ -1,5 +1,7 @@
 # C03 Target Architecture & Decision Specification — Cinema Reservation System
 
+> Target design and historical evidence, not proof of implementation. The checker script and its historical PASS cannot be reproduced from this checkout; see [current conformance](CONFORMANCE.md).
+
 **Team:** Deadlock
 
 **Domain:** Cinema Seat Reservation System

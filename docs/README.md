@@ -1,3 +1,5 @@
+> Navigation note (final audit, 2026-12-05): the tree below is historical and contains stale paths and counts. The current manual testing guide is `backend/MANUAL-TESTING.md`; `backend/check_architecture.py` is absent. The 74-test figure is historical. See [final audit](FINAL_AUDIT.md) for current evidence and the C01–C12 index.
+
 ```
 cinema_reservation/
 ├── README.md                           # Hlavní rozcestník, quick start, build & run návod

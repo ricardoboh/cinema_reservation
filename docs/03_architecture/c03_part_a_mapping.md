@@ -1,5 +1,7 @@
 # C03 Part A — AS-IS System Mapping & Code Analysis
 
+> Historical AS-IS mapping, not a current code trace. Some method/event names and the external notification arrow are inaccurate; see [current conformance](CONFORMANCE.md).
+
 **Team:** Deadlock  
 **Domain:** Cinema Seat Reservation System  
 **Document Purpose:** Baseline v0.2 AS-IS Implementation Analysis & Code Traceability

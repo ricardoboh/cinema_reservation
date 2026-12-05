@@ -27,6 +27,7 @@ Creating a draft captures the customer's intent without immediately locking or a
     "screeningId": 42,
     "seatIds": [10, 11]
   }
+  ```
 
 
 ---
