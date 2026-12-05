@@ -41,7 +41,7 @@ Ten istý fyzický `Seat` môže byť rezervovaný pre odlišné projekcie. Viac
 8. Vlastník môže pred začiatkom zrušiť `DRAFT`, živý `PENDING_APPROVAL` alebo `CONFIRMED`. Zrušenie záznam nemaže.
 9. `CANCELLED`, `REJECTED` a `EXPIRED` sú konečné stavy. Nový pokus znamená novú rezerváciu.
 
-Pravidlá majú konkrétnu realizáciu v `ReservationService`, `ApprovalPolicy`, `FinitePendingExpirationPolicy`, `ExpirationService` a repository dotazoch. Úplná aktuálna špecifikácia je [baseline v0.2](docs/c02_baseline_specification_v0.2.md).
+Pravidlá majú konkrétnu realizáciu v `ReservationService`, `ApprovalPolicy`, `FinitePendingExpirationPolicy`, `ExpirationService` a repository dotazoch. Úplná aktuálna špecifikácia je [baseline v0.2](docs/02_requirements_and_spec/baseline_v0.2/c02_baseline_v0.2.md).
 
 ## 2. Repozitár a technická štruktúra
 
@@ -92,13 +92,13 @@ Nie je zavedený Flyway/Liquibase ani verzovaný migračný postup. `ddl-auto: u
 | Dokument | Úloha a hodnota pri revízii |
 |---|---|
 | [intent-and-change.md](docs/intent-and-change.md) | Pôvodný účel, stakeholderi a pravidlá; časť o TTL draftu je otvorená otázka. |
-| [c02_baseline_specification.md](docs/c02_baseline_specification.md) | Zachovaný v0.1 model: štyri operácie, tri stavy, pravidlá a verifikácia. |
-| [c02-change-impact-analysis.md](docs/c02-change-impact-analysis.md) | Analýza dopadu zavedenia oneskoreného schvaľovania. |
-| [c02_baseline_specification_v0.2.md](docs/c02_baseline_specification_v0.2.md) | Aktuálny kontrakt REQ-01–12, BR-01–09, OP-01–05 a V-01–17. |
-| [c02-task14-report.md](docs/c02-task14-report.md) | Historický implementačný a runtime/browser report z 4. 10.; nie nový výsledok tejto revízie. |
-| [c03_part_a.md](docs/c03_part_a.md) | AS-IS mapovanie so závažnými vecnými nepresnosťami; nemožno ho bez opráv prezentovať ako opis kódu. |
-| [c03.md](docs/c03.md) | Architektonické drivery, porovnanie alternatív, ADR-01, Mermaid G1–G4, H/I a backlog J–L. Rozlišuje TO-BE a AS-IS. |
-| [architecture-and-decisions.md](docs/architecture-and-decisions.md) | Aktuálne C02 rozhodnutia a C05 detailný návrh pending expiration: D1–D6, kontrakty, class/sequence diagram a algoritmus. |
+| [c02_baseline_specification.md](docs/02_requirements_and_spec/baseline_v0.1/c02_baseline_v0.1.md) | Zachovaný v0.1 model: štyri operácie, tri stavy, pravidlá a verifikácia. |
+| [c02-change-impact-analysis.md](docs/02_requirements_and_spec/baseline_v0.2/c02_change_impact.md) | Analýza dopadu zavedenia oneskoreného schvaľovania. |
+| [c02_baseline_specification_v0.2.md](docs/02_requirements_and_spec/baseline_v0.2/c02_baseline_v0.2.md) | Aktuálny kontrakt REQ-01–12, BR-01–09, OP-01–05 a V-01–17. |
+| [c02-task14-report.md](docs/02_requirements_and_spec/task_reports/c02-task14-report.md) | Historický implementačný a runtime/browser report z 4. 10.; nie nový výsledok tejto revízie. |
+| [c03_part_a.md](docs/03_architecture/c03_part_a_mapping.md) | AS-IS mapovanie so závažnými vecnými nepresnosťami; nemožno ho bez opráv prezentovať ako opis kódu. |
+| [c03.md](docs/03_architecture/c03_architecture_full.md) | Architektonické drivery, porovnanie alternatív, ADR-01, Mermaid G1–G4, H/I a backlog J–L. Rozlišuje TO-BE a AS-IS. |
+| `docs/architecture-and-decisions.md` (historick? s?bor odstr?nen? pri reorganiz?cii; dostupn? v Git hist?rii pred commitom `f6e6799`; s?visiaci [C05 n?vrh](docs/04_detailed_design/c05_detailed_design.md)) | Aktuálne C02 rozhodnutia a C05 detailný návrh pending expiration: D1–D6, kontrakty, class/sequence diagram a algoritmus. |
 | [evidence-and-evolution.md](docs/evidence-and-evolution.md) | História overovania, C05 mapovanie návrh–kód–test, tvrdenie o 74 úspešných testoch a obmedzenia prostredia. |
 | [MANUAL-TESTING.md](backend/MANUAL-TESTING.md), [frontend README](frontend/README.md) | Reprodukcia demo scenárov, fixtures, HTTP konvencie a browser skript. |
 

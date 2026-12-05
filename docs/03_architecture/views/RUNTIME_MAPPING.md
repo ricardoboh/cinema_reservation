@@ -1,5 +1,7 @@
 # G4 — Runtime & Deployment Mapping View
 
+> Target runtime view with historical configuration details, not current deployment. The outbox worker and external notification gateway are unimplemented; see [current conformance](../CONFORMANCE.md).
+
 **Team:** Deadlock  
 **Domain:** Cinema Seat Reservation System  
 **View Purpose:** Mapping Logical Architecture Elements to Physical Processes, Deployment Artifacts, and Ports
