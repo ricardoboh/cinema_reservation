@@ -151,8 +151,8 @@ The HTTP commands were the preceding C10 `Invoke-WebRequest` calls, taking each 
 
 **Remaining limitation:** the original missing draft remains unexplained and crash/power-loss durability was not established. The graceful restart requirement is now verified; the separate startup-failure limitation and C09 human-dependent actions remain as recorded above.
 
-### C11 â€” validation plan
+### C11 — validation plan
 
-- Product baseline/commit:
-- A/B/C/D protocol locations:
-- Actual results: `NOT RUN` until C12 is performed:
+Product baseline: `bd97bdf559528fe6da0b3d0d3fed23caf74ff2cf` on `docs/swi-final-completion`. The [C11 validation plan](05_verification_and_quality/C11_VALIDATION_PLAN.md) prepares methods A–D and a C12 session. All participant methods and results: **NOT RUN**; observations, findings and verdicts are reserved for C12.
+
+**Technical preparation, 2026-12-05:** On Windows, the existing packaged backend was started at this baseline with the dev profile, a new temporary file-H2 database and `AUTO_SERVER=TRUE` on port 18080; the frontend Vite server returned HTTP 200 on port 5173. A separate H2 Shell connection read 3 users, 3 movies, 6 screenings, 120 standard and 40 VIP seats, and zero initial reservations. Screening 1 availability showed 60 standard and 20 VIP seats; after a technical standard booking one standard seat was unavailable. API create/confirm and cancel returned `CONFIRMED` and `CANCELLED`; independent SQL read both statuses and the cancellation timestamp. A VIP technical request reached `PENDING_APPROVAL` and fixture approver 3 approved it to `CONFIRMED`. These are setup checks, not participant validation. The separate file database and trial processes were removed. The frontend HTTP check did not establish an end-to-end browser session: the trial backend used port 18080 while the normal Vite proxy targets 8080. The C12 plan uses port 8080 for both services.
