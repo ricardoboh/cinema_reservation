@@ -12,8 +12,8 @@ AS-IS baseline and source inventory: [detailed design](c05_detailed_design.md). 
 | `ExpirationService.expireScreening(id)` | Invoked through Spring transactional proxy for transaction semantics | Locks screening before pending load; missing screening -> no-op; due entities updated in transaction |
 | `expireDueLocked(id)` | Active transaction and shared screening write lock already held | Samples clock once and delegates to explicit-time overload |
 | `expireDueLocked(id, observedAt)` | Same lock/transaction; valid observation | Loads pending entities for that screening and applies guard at the supplied instant |
-| `expireIfDueLocked(reservation, observedAt)` | Managed non-null entity; active transaction and its screening write lock; valid policy inputs | For a pending row with a deadline, uses the pure policy. In the C08 baseline a pending row without a deadline reaches the strict policy and throws; proposed C09 behavior is fail-closed expiry at `observedAt`. |
-| `Reservation.expire()` | Service has already checked due status/deadline | C08 baseline assigns `EXPIRED` and `expiredAt = approvalDeadline`; proposed C09 overload will accept the observation time and use it only when a legacy deadline is missing. |
+| `expireIfDueLocked(reservation, observedAt)` | Managed non-null entity; active transaction and its screening write lock; valid observation | Ignores non-pending rows. For a pending row with a deadline, uses the pure policy; for a legacy null deadline, expires at the first locked observation. Publishes one response event after either successful transition. |
+| `Reservation.expire(observedAt)` | Service has established a due or legacy-invalid pending row | Assigns `EXPIRED`; `expiredAt` is the contractual deadline when present, otherwise the first observation time. |
 | `ExpirationSweep.sweep()` | Spring scheduler wiring and working repositories | Enumerates distinct pending screening IDs, invokes service per ID; no outer transaction or catch/retry loop |
 
 The `Locked` methods do not acquire locks or start transactions themselves. Their preconditions are architectural caller obligations, not runtime assertions. Repository/locking/event publication exceptions propagate. An uncaught failure can stop the current sweep before later screening IDs; prior screening transactions may already be committed.
@@ -25,7 +25,7 @@ The `Locked` methods do not acquire locks or start transactions themselves. Thei
 | DRAFT | Confirm requires approval | PENDING_APPROVAL, request time, deadline and approver stored |
 | PENDING_APPROVAL | Observation < deadline | No expiration |
 | PENDING_APPROVAL | Observation >= deadline | EXPIRED, expiredAt = deadline |
-| PENDING_APPROVAL | Deadline is null (legacy row) | C08 baseline: reconciliation error; proposed C09: EXPIRED at first locked observation, `expiredAt = observedAt` |
+| PENDING_APPROVAL | Deadline is null (legacy row) | EXPIRED at first locked observation, `expiredAt = observedAt` |
 | Live PENDING_APPROVAL | Authorized APPROVE / REJECT before start | CONFIRMED / REJECTED |
 | Live PENDING_APPROVAL | Valid owner cancellation before start | CANCELLED |
 | Any non-pending state | Expiration guard | No mutation/event |

@@ -109,6 +109,8 @@ Existing /reservations APIs and demo X-User-Id convention remain in place.
 ```powershell
 cd backend
 .\mvnw.cmd test
+# C09 full backend verification, including database and HTTP integration tests:
+.\verify-c09.ps1
 # In another terminal:
 cd frontend
 npm.cmd run lint
@@ -129,8 +131,10 @@ The normal pending-approval timeout defaults to `PT60S` and is configurable thro
 is commit `895acdbe05da74aa58f6f811d53433a1c004dfd5`.
 
 The C08 analysis identified that an older file-backed H2 database may contain a
-`PENDING_APPROVAL` row with no `approvalDeadline`. The current baseline fails during
-expiration reconciliation for that row. The proposed C09 compatibility rule is
-recorded as pending team review; the current source code has not been changed for it.
+`PENDING_APPROVAL` row with no `approvalDeadline`. C09 implements the selected
+fail-closed rule: the first locked reconciliation expires the row at its observation
+time, releases its seats, and a subsequent approval receives `409 Conflict`. Normal
+deadline behavior remains unchanged. C09 status and evidence are in
+[docs/06_reviews_and_status/STATUS_REPORT_C09.md](docs/06_reviews_and_status/STATUS_REPORT_C09.md).
 
 Coursework baseline documents in docs/ remain historical milestone records.

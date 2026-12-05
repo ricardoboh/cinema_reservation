@@ -24,9 +24,8 @@ stateDiagram-v2
     PENDING_APPROVAL --> CANCELLED: Owner Cancel / Reservation Management
 
     note right of PENDING_APPROVAL
-        C08 baseline gap: a legacy row with no approvalDeadline
-        throws during reconciliation; it does not reach EXPIRED.
-        Proposed C09 behavior is recorded in docs/intent-and-change.md.
+        C09: if approvalDeadline is missing on a legacy row,
+        the first locked reconciliation expires it at observedAt.
     end note
 
 ```
@@ -42,7 +41,7 @@ stateDiagram-v2
 | **`DRAFT` $\rightarrow$ `PENDING_APPROVAL**` | Reservation Management | Reservation Owner via `POST /reservations/{id}/confirm` | Same ownership/time/conflict guards; at least one seat requires approval (VIP). Service acquires holds atomically under the screening lock; assigns `approvalDeadline` (BR-08). |
 | **`PENDING_APPROVAL` $\rightarrow$ `CONFIRMED**` | Reservation Management | Authorized Approver via `POST /reservations/{id}/approval` | Approver authority over target seats (BR-07); state is `PENDING_APPROVAL`; $t_{\text{current}} < \text{deadline}$. Holds converted in place. Publishes a response event; the current AFTER_COMMIT listener logs it (no durable outbox). |
 | **`PENDING_APPROVAL` $\rightarrow$ `REJECTED**` | Reservation Management | Authorized Approver via `POST /reservations/{id}/approval` | Same pending/authority/deadline guards. Releases seat allocations; records decision metadata. Publishes a response event; the current AFTER_COMMIT listener logs it (no durable outbox). |
-| **`PENDING_APPROVAL` $\rightarrow$ `EXPIRED**` | Reservation Management | Expiration Trigger / System Reconciliation | State is `PENDING_APPROVAL`; $t_{\text{current}} \ge \text{approvalDeadline}$. Releases seat allocations automatically. Publishes a response event; the current AFTER_COMMIT listener logs it (no durable outbox). |
+| **`PENDING_APPROVAL` $\rightarrow$ `EXPIRED**` | Reservation Management | Expiration Trigger / System Reconciliation | With a deadline, expires when current time is at or after `approvalDeadline`; with a legacy null deadline, expires at the first locked reconciliation. Releases seat allocations automatically and publishes one response event; the current AFTER_COMMIT listener logs it (no durable outbox). |
 | **`DRAFT` / `PENDING` / `CONFIRMED` $\rightarrow$ `CANCELLED**` | Reservation Management | Reservation Owner via `POST /reservations/{id}/cancel` | Owner match; eligible state; $t_{\text{current}} < t_{\text{start}}$ (BR-04). Releases seat allocations if present. Publishes a response event; the current AFTER_COMMIT listener logs it (no durable outbox). |
 
 ---
@@ -54,4 +53,4 @@ stateDiagram-v2
 
 ## 4. AS-IS and TO-BE boundary
 
-The state transitions above are the current service-mediated ownership model. A pending record without `approvalDeadline` is a known C08 baseline gap; the proposed C09 behavior is not yet part of this AS-IS path. ADR-02's durable Transactional Outbox is a TO-BE design; current `NotificationService` logs AFTER_COMMIT response events and does not guarantee delivery or retry.
+The state transitions above describe the current service-mediated ownership model after C09. A pending record without `approvalDeadline` expires on its first locked reconciliation, with `expiredAt` set to the observation time. ADR-02's durable Transactional Outbox is a TO-BE design; current `NotificationService` logs AFTER_COMMIT response events and does not guarantee delivery or retry.

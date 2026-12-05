@@ -45,6 +45,21 @@ class ExpirationServiceTests {
         assertThat(r.getExpiredAt()).isNull();
         verifyNoInteractions(events);
     }
+    @Test void legacyPendingWithoutDeadlineExpiresAtFirstObservationAndPublishesOnce() {
+        var r = pending();
+        r.requestApproval(deadline.minusSeconds(60), null, Set.of(3L), 3L);
+        var observedAt = deadline.minusSeconds(30);
+
+        assertThat(service.expireIfDueLocked(r, observedAt)).isTrue();
+        assertThat(r.getStatus()).isEqualTo(ReservationStatus.EXPIRED);
+        assertThat(r.getExpiredAt()).isEqualTo(observedAt);
+        assertThat(service.expireIfDueLocked(r, observedAt.plusSeconds(1))).isFalse();
+
+        var event = ArgumentCaptor.forClass(Object.class);
+        verify(events).publishEvent(event.capture());
+        assertThat(((ReservationResponse) event.getValue()).status()).isEqualTo(ReservationStatus.EXPIRED);
+        verifyNoMoreInteractions(events);
+    }
     @Test void batchObtainsLockBeforeLoadingPendingAndUsesClock() {
         when(screenings.findLockedById(1L)).thenReturn(Optional.of(new Screening("Movie", "A", deadline.plusSeconds(3600))));
         var due = pending();

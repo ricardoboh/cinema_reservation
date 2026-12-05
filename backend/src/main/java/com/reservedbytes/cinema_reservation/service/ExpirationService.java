@@ -47,8 +47,15 @@ public class ExpirationService {
 
     /** Requires an active transaction and the reservation's screening lock. */
     public boolean expireIfDueLocked(Reservation reservation, Instant observedAt) {
-        if (!policy.isDue(reservation.getStatus(), reservation.getApprovalDeadline(), observedAt)) return false;
-        reservation.expire();
+        if (reservation.getStatus() != ReservationStatus.PENDING_APPROVAL) return false;
+        var deadline = reservation.getApprovalDeadline();
+        if (deadline == null) {
+            // Legacy rows have no trustworthy deadline; fail closed at first locked observation.
+            reservation.expire(observedAt);
+        } else {
+            if (!policy.isDue(reservation.getStatus(), deadline, observedAt)) return false;
+            reservation.expire(observedAt);
+        }
         events.publishEvent(ReservationResponse.from(reservation));
         return true;
     }

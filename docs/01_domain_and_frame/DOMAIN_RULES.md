@@ -100,7 +100,7 @@ $$\text{approvalDeadline} = \min(t_{\text{request}} + \text{timeout}, t_{\text{s
 - At $t_{\text{current}} \ge \text{approvalDeadline}$, the hold expires automatically and transitions to `EXPIRED`, releasing all allocated resources.
 - `REJECTED`, `EXPIRED`, and `CANCELLED` are **terminal states**. Terminal reservations cannot be reopened, retried, or returned to `DRAFT`.
 
-**C08 compatibility amendment proposed for C09:** a legacy `PENDING_APPROVAL` row without a deadline is invalid and must fail closed on its first locked reconciliation. The proposed policy is to expire it at the observed time; this differs from normal expiry, which records the contractual deadline. The proposal is pending team review; see [C08 / CR-08](../intent-and-change.md).
+**C08/C09 compatibility amendment (implemented):** a legacy `PENDING_APPROVAL` row without a deadline is invalid and fails closed on its first locked reconciliation. The row expires at the observed time; normal expiry still records the contractual deadline. The independent peer review remains pending; see [C08 / CR-08](../intent-and-change.md) and [C09 evidence](../evidence-and-evolution.md).
 
 ---
 

@@ -389,6 +389,24 @@ class ReservationIntegrationTests {
     }
 
     @Test
+    void legacyPendingWithoutDeadlineExpiresOnFirstApprovalReconciliation() throws Exception {
+        long id = approvalDraft(true);
+        assertThat(call("/reservations/" + id + "/confirm", user.getId()).statusCode()).isEqualTo(200);
+        jdbc.update("update reservation set approval_deadline = null where id = ?", id);
+        var observedAt = NOW.plusSeconds(10);
+        TIME.set(observedAt);
+
+        assertThat(decide(id, 3, "APPROVE").statusCode()).isEqualTo(409);
+        assertStatus(id, ReservationStatus.EXPIRED);
+        assertThat(reservations.findById(id).orElseThrow().getExpiredAt()).isEqualTo(observedAt);
+        assertAllAvailability("AVAILABLE");
+        assertThat(decide(id, 3, "APPROVE").statusCode()).isEqualTo(409);
+        org.mockito.Mockito.verify(notifications).notifyReservationChanged(
+            org.mockito.ArgumentMatchers.argThat(r -> r.id() == id && r.status() == ReservationStatus.EXPIRED));
+        org.mockito.Mockito.verifyNoMoreInteractions(notifications);
+    }
+
+    @Test
     void dueExpirationIsResolvedForAvailabilityAndNewAcquisitionWithoutDecision() throws Exception {
         long id = approvalDraft(true);
         call("/reservations/" + id + "/confirm", user.getId());

@@ -3,6 +3,7 @@ package com.reservedbytes.cinema_reservation.model;
 import jakarta.persistence.*;
 import java.time.Instant;
 import java.util.LinkedHashSet;
+import java.util.Objects;
 import java.util.Set;
 import lombok.Getter;
 
@@ -56,9 +57,9 @@ public class Reservation {
         status = decision.equals("APPROVE") ? ReservationStatus.CONFIRMED : ReservationStatus.REJECTED;
     }
 
-    public void expire() {
+    public void expire(Instant observedAt) {
         status = ReservationStatus.EXPIRED;
-        expiredAt = approvalDeadline;
+        expiredAt = approvalDeadline == null ? Objects.requireNonNull(observedAt, "observedAt") : approvalDeadline;
     }
 
     public void confirm() { this.status = ReservationStatus.CONFIRMED; }
