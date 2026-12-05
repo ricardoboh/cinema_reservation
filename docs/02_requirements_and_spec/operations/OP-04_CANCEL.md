@@ -1,4 +1,3 @@
-```markdown
 # OP-04 — Cancel Reservation Specification
 
 **Domain Operation:** Cancel Reservation & Release Allocation  
@@ -22,15 +21,15 @@ Cancellation allows customers to relinquish reservations they no longer intend t
 * **HTTP Method:** `POST`
 * **API Endpoint:** `/reservations/{id}/cancel`
 * **Request Header:** `X-User-Id: <userId>`
-* **Response Payload:**
+* **Response Payload (excerpt):**
   ```json
   {
-    "reservationId": 101,
+    "id": 101,
     "status": "CANCELLED",
     "cancelledAt": "2026-10-24T17:30:00Z"
   }
 
-```
+  ```
 
 ---
 
@@ -71,5 +70,3 @@ Cancellation allows customers to relinquish reservations they no longer intend t
 * **Scenario V-04.3 (Cancel Confirmed):** Owner cancels `CONFIRMED` reservation $\rightarrow$ `200 OK`, status `CANCELLED`, allocated seats immediately become `AVAILABLE`.
 * **Scenario V-04.4 (Late Cancel Attempt):** Screening started 1 minute ago. Owner attempts cancel $\rightarrow$ `409 Conflict`, state remains unchanged.
 * **Scenario V-04.5 (Repeated Cancel):** Owner attempts to cancel an already `CANCELLED` reservation $\rightarrow$ `409 Conflict`.
-
-```

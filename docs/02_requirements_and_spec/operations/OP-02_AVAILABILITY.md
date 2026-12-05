@@ -1,4 +1,3 @@
-```markdown
 # OP-02 — Check Availability Specification
 
 **Domain Operation:** Check Seat Availability  
@@ -21,14 +20,14 @@ This operation provides an accurate, read-only projection of available versus un
 * **Triggering Event:** User navigates to the seating map view for a specific screening.
 * **HTTP Method:** `GET`
 * **API Endpoint:** `/screenings/{screeningId}/availability`
-* **Response Payload:**
+* **Response Payload (excerpt):**
   ```json
   [
-    { "seatId": 10, "rowNumber": 1, "seatNumber": 1, "seatType": "STANDARD", "status": "AVAILABLE" },
-    { "seatId": 11, "rowNumber": 1, "seatNumber": 2, "seatType": "VIP", "status": "UNAVAILABLE" }
+    { "seatId": 10, "rowNumber": 1, "seatNumber": 1, "seatType": "STANDARD", "availability": "AVAILABLE", "approvalRequired": false },
+    { "seatId": 11, "rowNumber": 1, "seatNumber": 2, "seatType": "VIP", "availability": "UNAVAILABLE", "approvalRequired": true }
   ]
 
-```
+  ```
 
 ---
 
@@ -67,5 +66,3 @@ This operation provides an accurate, read-only projection of available versus un
 * **Scenario V-02.3 (Pending Hold Block):** Seat A2 belongs to an unexpired `PENDING_APPROVAL` reservation $\rightarrow$ A2 returned as `UNAVAILABLE`.
 * **Scenario V-02.4 (Draft Non-Block):** Seat A3 belongs only to one or more `DRAFT` reservations $\rightarrow$ A3 returned as `AVAILABLE`.
 * **Scenario V-02.5 (Post-Expiration Release):** Seat A4 was in `PENDING_APPROVAL`, but `approvalDeadline` has passed $\rightarrow$ Reconciled as `EXPIRED`, A4 returned as `AVAILABLE`.
-
-```

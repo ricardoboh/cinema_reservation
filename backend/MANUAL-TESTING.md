@@ -1,6 +1,6 @@
 # C02 v0.2 development demonstration
 
-Source of truth: [Baseline v0.2](../docs/c02_baseline_specification_v0.2.md).
+Source of truth: [Baseline v0.2](../docs/02_requirements_and_spec/baseline_v0.2/c02_baseline_v0.2.md).
 Both baseline specifications are preserved. These fixtures, headers, payloads and
 local timeout are implementation choices for C02, not new business requirements.
 
@@ -148,4 +148,4 @@ ignored screenshots/network evidence to backend/target.
 
 ## Phase 1 fixtures and management
 
-The old four-seat SQL fixtures described above are historical. For current startup, management endpoints, realistic halls, VIP policy and booking checks, see [Cinema management](../docs/cinema-management.md).
+The old four-seat SQL fixtures described above are historical. For current startup, management endpoints, realistic halls, VIP policy and booking checks, see [the project guide](../README.md#management-and-booking).

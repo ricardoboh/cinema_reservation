@@ -1,4 +1,3 @@
-```markdown
 # OP-03 — Confirm Reservation Specification
 
 **Domain Operation:** Confirm Reservation & Acquire Allocation  
@@ -22,16 +21,16 @@ Confirm acts as the exclusive allocation boundary: it converts non-blocking draf
 * **HTTP Method:** `POST`
 * **API Endpoint:** `/reservations/{id}/confirm`
 * **Request Header:** `X-User-Id: <userId>`
-* **Response Payload (Pending Approval Branch):**
+* **Response Payload (Pending Approval Branch; excerpt):**
   ```json
   {
-    "reservationId": 101,
+    "id": 101,
     "status": "PENDING_APPROVAL",
     "approvalDeadline": "2026-10-24T18:00:00Z",
-    "seats": [10, 11]
+    "seatIds": [10, 11]
   }
 
-```
+  ```
 
 ---
 
@@ -47,7 +46,7 @@ Confirm acts as the exclusive allocation boundary: it converts non-blocking draf
 
 ## 4. Execution Flow (Main Success Scenario)
 
-1. **Authenticate & Lock:** System verifies caller identity (`X-User-Id`) and acquires a pessimistic write lock for the screening.
+1. **Identify & Lock:** System checks the supplied demo identity (`X-User-Id`) and acquires a pessimistic write lock for the screening.
 2. **Validate State & Time:** System verifies reservation exists, caller is owner, state is `DRAFT`, and $t_{\text{current}} < t_{\text{screening\_start}}$.
 3. **Evaluate Approval Policy:** System evaluates seat types across all selected seats.
 4. **Atomic Conflict Check:** System verifies that no seat in the reservation is currently allocated to another `CONFIRMED` or unexpired `PENDING_APPROVAL` reservation.
@@ -78,5 +77,3 @@ Confirm acts as the exclusive allocation boundary: it converts non-blocking draf
 * **Scenario V-03.2 (Conditional Pending Hold):** Draft contains standard A1 and VIP A2 $\rightarrow$ `200 OK`, status `PENDING_APPROVAL`, `approvalDeadline` set, both seats unavailable.
 * **Scenario V-03.3 (Conflicting Confirmation):** Draft R1 (User 1) and Draft R2 (User 2) contain Seat A1. R1 confirms first $\rightarrow$ R1 gets `CONFIRMED`; R2 confirm attempt gets `409 Conflict`, R2 stays `DRAFT`.
 * **Scenario V-03.4 (Multi-Seat Partial Conflict):** Draft R1 contains A1, A2. A1 is already confirmed $\rightarrow$ `409 Conflict`, neither A1 nor A2 is allocated to R1.
-
-```
